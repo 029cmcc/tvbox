@@ -4,14 +4,10 @@ import os
 from datetime import datetime, timezone, timedelta
 
 # ==========================
-# 原作者源接口（固定）
+# 源 1：秒播（原接口）→ wex.json
 # ==========================
-SOURCE = "https://9280.kstore.vip/aiwex.json"
-
-# ==========================
-# key → 新 name（纯秒播使用）
-# ==========================
-RENAME_MAP = {
+SOURCE_1 = "https://9280.kstore.vip/aiwex.json"
+RENAME_MAP_1 = {
     "Douban": "豆瓣┃推荐",
     "WexAiReBo": "热播┃秒播",
     "WexAiJuZhi": "橘汁┃秒播",
@@ -33,11 +29,7 @@ RENAME_MAP = {
     "WexAiYiYs": "伊影┃秒播",
     "WexHanXiaoQuan": "韩剧┃秒播",
 }
-
-# ==========================
-# 纯秒播站点 key 列表 + 输出文件
-# ==========================
-KEYS = [
+KEYS_1 = [
     "Douban",
     "WexAiReBo",
     "WexAiJuZhi",
@@ -59,8 +51,66 @@ KEYS = [
     "WexAiYiYs",
     "WexHanXiaoQuan",
 ]
+OUTPUT_1 = "wex.json"
 
-OUTPUT_FILE = "fish.json"
+# ==========================
+# 源 2：6800 fish.json（网盘/4K/APP/影视）→ fish.json
+# ==========================
+SOURCE_2 = "https://6800.kstore.vip/fish.json"
+RENAME_MAP_2 = {
+    "Douban": "片单┆精选",
+    "FishConfig": "设置┆中心",
+    "Wogg": "玩偶┆网盘",
+    "FishMuou": "木偶┆网盘",
+    "FishDuoduo": "多多┆网盘",
+    "Fishhuajuan": "花卷┆网盘",
+    "KZN": "指南┆网盘",
+    "Yidong4K": "移动┆网盘",
+    "FishHuban": "虎斑┆网盘",
+    "Fishshayang": "傻样┆网盘",
+    "Fishgege": "八零┆网盘",
+    "ShuangXing": "双星┆网盘",
+    "Libvio": "立播┆网盘",
+    "DianYingYunJi": "云集┆网盘",
+    "yezi": "椰子┆4K",
+    "youzitv": "青柚┆4K",
+    "qingyundu": "云帆┆4K",
+    "bl": "摆烂┆4K",
+    "jz": "煮雪┆4K",
+    "hy": "棠梨┆4K",
+    "KaiFan": "开饭┆4K",
+    "XieHui": "歇会┆4K",
+    "shangtou": "上头┆4K",
+    "LaiChuang": "赖床┆4K",
+    "xiaozuo": "等风┆4K",
+    "KanJu": "流映┆4K",
+    "夜猫": "夜猫┆4K",
+    "长泽": "长泽┆4K",
+    "拼图": "拼图┆4K",
+    "云岫": "云岫┆4K",
+    "泡沫": "泡沫┆4K",
+    "Rebo": "热播┆APP",
+    "huahuo": "花火┆APP",
+    "tanju": "寻影┆APP",
+    "竹隐": "竹隐┆APP",
+    "玉阶": "玉阶┆APP",
+    "香篆": "香篆┆APP",
+    "疏影": "疏影┆APP",
+    "南枝": "南枝┆APP",
+    "沐辞": "沐辞┆APP",
+    "Wwys": "糯米┆影视",
+    "CZ": "厂长┆影视",
+    "wencai": "文才┆影视",
+    "TvDy": "天堂┆影视",
+    "SaoHuo": "骚火┆影视",
+    "Duboku": "独播┆影视",
+    "Guazi": "瓜子┆影视",
+    "fishhxq": "韩圈┆影视",
+    "Kan360": "三六┆影视",
+}
+KEYS_2 = list(RENAME_MAP_2.keys())
+OUTPUT_2 = "fish.json"
+
 
 # ==========================
 # 保存 JSON（原子写入）
@@ -71,27 +121,29 @@ def save_json(file, data):
         json.dump(data, f, ensure_ascii=False, indent=2)
     os.replace(tmp, file)
 
+
 # ==========================
 # 获取源接口
 # ==========================
-def fetch_source():
+def fetch_source(url):
     print()
     print("====================")
     print("正在获取接口:")
-    print(SOURCE)
+    print(url)
     print("====================")
     req = urllib.request.Request(
-        SOURCE,
+        url,
         headers={"User-Agent": "Mozilla/5.0"}
     )
     with urllib.request.urlopen(req, timeout=30) as response:
         text = response.read().decode("utf-8-sig")
         return json.loads(text)
 
+
 # ==========================
 # 按给定 key 列表生成站点数组
 # ==========================
-def build_sites(source_sites, keys):
+def build_sites(source_sites, keys, rename_map):
     site_by_key = {s.get("key"): s for s in source_sites}
     result = []
     missing = []
@@ -101,37 +153,31 @@ def build_sites(source_sites, keys):
             missing.append(key)
             continue
         new_site = site.copy()
-        if key in RENAME_MAP:
-            new_site["name"] = RENAME_MAP[key]
+        if key in rename_map:
+            new_site["name"] = rename_map[key]
         result.append(new_site)
     return result, missing
 
-# ==========================
-# 主程序：单次执行
-# ==========================
-def main():
-    start_time = datetime.now()
 
-    data = fetch_source()
+# ==========================
+# 处理单个源并输出
+# ==========================
+def process(url, keys, rename_map, output_file, label):
+    data = fetch_source(url)
     source_sites = data.get("sites", [])
     if not source_sites:
-        raise Exception("源接口没有 sites 数据")
+        raise Exception(f"{label} 源接口没有 sites 数据")
 
-    print()
-    print("====================")
-    print("生成纯秒播站点文件...")
-    print("====================")
-
-    sites, missing = build_sites(source_sites, KEYS)
+    sites, missing = build_sites(source_sites, keys, rename_map)
     if len(sites) == 0:
-        raise Exception("没有匹配到任何站点，未生成文件")
+        raise Exception(f"{label} 没有匹配到任何站点，未生成文件")
 
     out = data.copy()
     out["sites"] = sites
-    save_json(OUTPUT_FILE, out)
+    save_json(output_file, out)
 
     print()
-    print(f"---- [纯秒播] {OUTPUT_FILE} ----")
+    print(f"---- [{label}] {output_file} ----")
     print(f"站点数量: {len(sites)}")
     if missing:
         print("⚠️ 源接口缺少以下 key:")
@@ -140,6 +186,16 @@ def main():
     for i, s in enumerate(sites, 1):
         print(f"{i:02d}. {s.get('name','')} [{s.get('key','')}]")
 
+
+# ==========================
+# 主程序
+# ==========================
+def main():
+    start_time = datetime.now()
+
+    process(SOURCE_1, KEYS_1, RENAME_MAP_1, OUTPUT_1, "纯秒播")
+    process(SOURCE_2, KEYS_2, RENAME_MAP_2, OUTPUT_2, "网盘4K")
+
     end_time = datetime.now(timezone(timedelta(hours=8)))
     print()
     print("====================")
@@ -147,6 +203,7 @@ def main():
     print("耗时:", str(datetime.now() - start_time))
     print("时间:", end_time.strftime("%Y-%m-%d %H:%M:%S"))
     print("====================")
+
 
 if __name__ == "__main__":
     main()
