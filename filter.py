@@ -4,11 +4,28 @@ import os
 from datetime import datetime, timezone, timedelta
 
 # ==========================
-# 源 1：秒播（原接口）→ wex.json
+# 源 1：秒播（原接口）→ ts.json
 # ==========================
 SOURCE_1 = "https://9280.kstore.vip/aiwex.json"
 RENAME_MAP_1 = {
     "Douban": "豆瓣┃推荐",
+    "Wexconfig": "配置┃中心",
+    "AiNewMuOu": "木偶┃4K",
+    "AiNewDuoDuo": "多多┃4K",
+    "花卷": "花卷┃4K",
+    "玩偶": "玩偶┃4K",
+    "AiNewGuanYing": "观影┃4K",
+    "AiQwMkv": "七武┃4K",
+    "AiNewPianKu": "盘库┃4K",
+    "AiNewHuBan": "虎斑┃4K",
+    "AiNewKuaiYing": "快影┃4K",
+    "AiNewLaBi": "蜡笔┃4K",
+    "AiNewJuTou": "剧透┃4K",
+    "AiNewLibvio": "立播┃4K",
+    "原盘": "原盘┃4K",
+    "蜗牛": "蜗牛┃4K",
+    "AiPan1Me": "盘迷┃4K",
+    "AiNewYiDong4K": "移动┃4K",
     "WexAiReBo": "热播┃秒播",
     "WexAiJuZhi": "橘汁┃秒播",
     "WexAiGuaZi": "瓜子┃秒播",
@@ -31,6 +48,23 @@ RENAME_MAP_1 = {
 }
 KEYS_1 = [
     "Douban",
+    "Wexconfig",
+    "AiNewMuOu",
+    "AiNewDuoDuo",
+    "花卷",
+    "玩偶",
+    "AiNewGuanYing",
+    "AiQwMkv",
+    "AiNewPianKu",
+    "AiNewHuBan",
+    "AiNewKuaiYing",
+    "AiNewLaBi",
+    "AiNewJuTou",
+    "AiNewLibvio",
+    "原盘",
+    "蜗牛",
+    "AiPan1Me",
+    "AiNewYiDong4K",
     "WexAiReBo",
     "WexAiJuZhi",
     "WexAiGuaZi",
@@ -51,7 +85,7 @@ KEYS_1 = [
     "WexAiYiYs",
     "WexHanXiaoQuan",
 ]
-OUTPUT_1 = "wex.json"
+OUTPUT_1 = "ts.json"
 
 # ==========================
 # 源 2：6800 fish.json（网盘/4K/APP/影视）→ fish.json
