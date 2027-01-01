@@ -35,8 +35,8 @@ jobs:
       - name: Check files
         run: |
           ls -lh
-          echo "wex.json 检查"
-          head -c 200 wex.json
+          echo "ts.json 检查"
+          head -c 200 ts.json
           echo
           echo "fish.json 检查"
           head -c 200 fish.json
