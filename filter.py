@@ -15,7 +15,7 @@ RENAME_MAP_1 = {
     "花卷": "花卷┃4K",
     "玩偶": "玩偶┃4K",
     "AiNewGuanYing": "观影┃4K",
-    "AiQwMkv": "七武┃4K",
+    "AiQwMkv": "七味┃4K",
     "AiNewPianKu": "盘库┃4K",
     "AiNewHuBan": "虎斑┃4K",
     "AiNewKuaiYing": "快影┃4K",
