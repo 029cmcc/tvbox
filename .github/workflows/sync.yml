@@ -1,4 +1,4 @@
-name: wexcj-tvbox 自动同步过滤
+name: tvbox 自动同步过滤
 
 on:
   # 每2小时自动运行一次
